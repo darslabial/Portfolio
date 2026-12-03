@@ -3,9 +3,11 @@ import ClayCard from '../common/ClayCard';
 import ClayButton from '../common/ClayButton';
 import { experienceData, testimonialsData, personalInfo } from '../../data/portfolioData';
 import { useScrollReveal } from '../../hooks/useScrollReveal';
+import { useSignalTimeline } from '../../hooks/useSignalTimeline';
 
 export default function Experience() {
   useScrollReveal();
+  const timelineRef = useSignalTimeline();
 
   return (
     <section id="experience" className="section-wrapper">
@@ -28,7 +30,10 @@ export default function Experience() {
 
 
         {/* Timeline Container */}
-        <div style={{ position: 'relative', maxWidth: '860px', margin: '0 auto 5rem auto' }}>
+        <div ref={timelineRef} style={{ position: 'relative', maxWidth: '860px', margin: '0 auto 5rem auto' }}>
+          <div className="timeline-rail" aria-hidden="true">
+            <div className="timeline-rail-fill" />
+          </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '3rem' }}>
             {experienceData.map((item, idx) => (
             <div
@@ -43,6 +48,7 @@ export default function Experience() {
             >
               {/* Timeline Node */}
               <div
+                className="timeline-node"
                 style={{
                   width: '50px',
                   height: '50px',
@@ -62,7 +68,7 @@ export default function Experience() {
 
               {/* Content Card */}
               <ClayCard
-                enableTilt={true}
+                enableTilt={false}
                 style={{
                   flexGrow: 1,
                   padding: '2rem'
@@ -343,7 +349,7 @@ export default function Experience() {
               style={{ display: 'flex', flexDirection: 'column', height: '100%' }}
             >
               <ClayCard
-                enableTilt={true}
+                enableTilt={false}
                 style={{
                   padding: '2.2rem',
                   display: 'flex',

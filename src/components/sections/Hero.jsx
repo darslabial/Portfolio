@@ -1,7 +1,9 @@
 import { ArrowRight, ExternalLink, CheckCircle2, Download } from 'lucide-react';
 import { GithubIcon } from '../common/SocialIcons';
 import ClayButton from '../common/ClayButton';
-import TypewriterText from '../common/TypewriterText';
+import RotatingWord from '../motion/RotatingWord';
+import CircuitBackdrop from '../motion/CircuitBackdrop';
+import CountUp from '../motion/CountUp';
 import { personalInfo } from '../../data/portfolioData';
 import { useScrollReveal } from '../../hooks/useScrollReveal';
 
@@ -22,6 +24,7 @@ export default function Hero() {
         alignItems: 'center'
       }}
     >
+      <CircuitBackdrop />
       <div className="container">
         <div className="hero-grid">
           {/* Left Column: Headline, Bio & Action */}
@@ -40,8 +43,9 @@ export default function Hero() {
                 Building intelligent IoT, robotics and full-stack web systems.
               </span>
               <span aria-hidden="true">Building Intelligent{' '}</span>
-              <span className="text-gradient-ruby" aria-hidden="true" style={{ display: 'inline-block' }}>
-                <TypewriterText
+              <span aria-hidden="true" style={{ display: 'block' }}>
+                <RotatingWord
+                  className="text-gradient-ruby"
                   phrases={[
                     "IoT & Robotics.",
                     "Full-Stack Web Apps.",
@@ -50,10 +54,6 @@ export default function Hero() {
                     "Citizen Digital IDs.",
                     "Network Infrastructure."
                   ]}
-                  cursorChar="|"
-                  typingSpeed={80}
-                  deletingSpeed={40}
-                  pauseDelay={2200}
                 />
               </span>
             </h1>
@@ -141,7 +141,7 @@ export default function Hero() {
 
             {/* Central Master Clay Profile Card */}
             <div
-              className="clay-card float-animation"
+              className="clay-card hero-profile-card"
               style={{
                 width: '100%',
                 maxWidth: '390px',
@@ -315,7 +315,7 @@ export default function Hero() {
                       {stat.label}
                     </div>
                     <div className={`hero-stat-value ${isNumeric ? 'is-metric' : 'is-text'}`}>
-                      {stat.value}
+                      {isNumeric ? <CountUp value={stat.value} /> : stat.value}
                     </div>
                   </div>
                 );
