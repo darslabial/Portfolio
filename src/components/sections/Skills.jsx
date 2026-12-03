@@ -227,7 +227,7 @@ export default function Skills() {
                           >
                             <span
                               style={{
-                                fontSize: '0.7rem',
+                                fontSize: '0.75rem',
                                 fontFamily: 'var(--font-mono)',
                                 color: 'var(--text-secondary)',
                                 background: 'var(--badge-bg)',

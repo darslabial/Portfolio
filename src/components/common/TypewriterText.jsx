@@ -18,9 +18,12 @@ export default function TypewriterText({
   const [currentPhraseIndex, setCurrentPhraseIndex] = useState(0);
   const [displayedText, setDisplayedText] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
+  const [reducedMotion] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  );
 
   useEffect(() => {
-    if (!phrases || phrases.length === 0) return;
+    if (reducedMotion || !phrases || phrases.length === 0) return;
 
     const currentPhrase = phrases[currentPhraseIndex];
     let timer;
@@ -44,16 +47,23 @@ export default function TypewriterText({
           setDisplayedText(currentPhrase.substring(0, displayedText.length - 1));
         }, deletingSpeed);
       } else {
-        // Finished deleting, move to next phrase
-        setIsDeleting(false);
-        setCurrentPhraseIndex((prev) => (prev + 1) % phrases.length);
+        // Finished deleting, move to next phrase after a short beat
+        timer = setTimeout(() => {
+          setIsDeleting(false);
+          setCurrentPhraseIndex((prev) => (prev + 1) % phrases.length);
+        }, 250);
       }
     }
 
     return () => clearTimeout(timer);
-  }, [displayedText, isDeleting, currentPhraseIndex, phrases, typingSpeed, deletingSpeed, pauseDelay]);
+  }, [reducedMotion, displayedText, isDeleting, currentPhraseIndex, phrases, typingSpeed, deletingSpeed, pauseDelay]);
 
   const currentPhrase = phrases[currentPhraseIndex] || '';
+
+  // Reduced motion: show the first phrase, fully typed and still.
+  if (reducedMotion) {
+    return <span style={style}>{phrases[0] || ''}</span>;
+  }
   const isComplete = !isDeleting && displayedText.length === currentPhrase.length && displayedText.length > 0;
   
   // Determine if cursor should be visible

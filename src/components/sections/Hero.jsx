@@ -36,8 +36,11 @@ export default function Hero() {
                 marginBottom: '1.4rem'
               }}
             >
-              Building Intelligent{' '}
-              <span className="text-gradient-ruby" style={{ display: 'inline-block' }}>
+              <span className="sr-only">
+                Building intelligent IoT, robotics and full-stack web systems.
+              </span>
+              <span aria-hidden="true">Building Intelligent{' '}</span>
+              <span className="text-gradient-ruby" aria-hidden="true" style={{ display: 'inline-block' }}>
                 <TypewriterText
                   phrases={[
                     "IoT & Robotics.",
@@ -92,7 +95,7 @@ export default function Hero() {
                 iconPosition="right"
                 style={{ fontSize: '1rem', padding: '0.85rem 1.8rem' }}
               >
-                Explore Works
+                View projects
               </ClayButton>
 
               <ClayButton
@@ -105,17 +108,7 @@ export default function Hero() {
                   padding: '0.85rem 1.8rem'
                 }}
               >
-                Download Resume (PDF)
-              </ClayButton>
-
-              <ClayButton
-                variant="secondary"
-                href={personalInfo.githubUrl}
-                target="_blank"
-                icon={GithubIcon}
-                style={{ fontSize: '1rem', padding: '0.85rem 1.6rem' }}
-              >
-                GitHub
+                Resume (PDF)
               </ClayButton>
             </div>
           </div>
@@ -292,7 +285,7 @@ export default function Hero() {
                   <span
                     key={item}
                     style={{
-                      fontSize: '0.72rem',
+                      fontSize: '0.75rem',
                       fontFamily: 'var(--font-mono)',
                       padding: '0.22rem 0.65rem',
                       borderRadius: '6px',

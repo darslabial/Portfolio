@@ -245,7 +245,7 @@ export default function Experience() {
             <div style={{ flex: '1 1 360px', minWidth: '260px' }}>
               <div
                 style={{
-                  fontSize: '0.72rem',
+                  fontSize: '0.75rem',
                   fontFamily: 'var(--font-mono)',
                   color: 'var(--accent-rose)',
                   textTransform: 'uppercase',

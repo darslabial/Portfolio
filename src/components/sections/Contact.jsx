@@ -7,17 +7,23 @@ import ClayButton from '../common/ClayButton';
 import { personalInfo } from '../../data/portfolioData';
 import { useScrollReveal } from '../../hooks/useScrollReveal';
 
+// Get a free access key at https://web3forms.com and set it as
+// VITE_WEB3FORMS_KEY (in .env.local and in Vercel's environment variables).
+const WEB3FORMS_KEY = import.meta.env.VITE_WEB3FORMS_KEY;
+
 export default function Contact() {
   useScrollReveal();
   const [copied, setCopied] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
-    projectType: 'Web App / Architecture',
+    projectType: 'Full-Stack Web App',
     message: ''
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+  const [mailtoOpened, setMailtoOpened] = useState(false);
 
   const handleCopyEmail = () => {
     navigator.clipboard.writeText(personalInfo.email);
@@ -29,23 +35,54 @@ export default function Contact() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.name || !formData.email || !formData.message) return;
+    setSubmitError('');
+    setMailtoOpened(false);
+
+    const subject = `Portfolio inquiry: ${formData.projectType}`;
+
+    // No form service configured: hand the message to the visitor's email app
+    // so it is never silently lost.
+    if (!WEB3FORMS_KEY) {
+      const body = `${formData.message}\n\n${formData.name} (${formData.email})`;
+      window.location.href = `mailto:${personalInfo.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      setMailtoOpened(true);
+      return;
+    }
 
     setIsSubmitting(true);
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_KEY,
+          subject,
+          from_name: formData.name,
+          name: formData.name,
+          email: formData.email,
+          project_type: formData.projectType,
+          message: formData.message
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) throw new Error(data.message || 'Send failed');
 
-    setTimeout(() => {
-      setIsSubmitting(false);
       setIsSubmitted(true);
-
       confetti({
         particleCount: 90,
         spread: 80,
         origin: { y: 0.6 },
-        colors: ['#e62857', '#ff4d7a', '#ffd166', '#ffffff']
+        colors: ['#e62857', '#ff4d7a', '#ffd166', '#ffffff'],
+        disableForReducedMotion: true
       });
-    }, 900);
+    } catch {
+      setSubmitError(`Your message didn't send. Please try again, or email me at ${personalInfo.email}.`);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const projectTypes = [
@@ -64,7 +101,7 @@ export default function Contact() {
         {/* Section Header */}
         <div className="section-header reveal-on-scroll">
           <span className="section-tag">
-            <Sparkles size={13} /> Initiate Contact
+            <Sparkles size={13} /> Contact
           </span>
           <h2 className="section-title">
             Let’s Build Systems <span className="text-gradient-ruby">Together</span>
@@ -104,10 +141,10 @@ export default function Contact() {
               </div>
 
               <h3 style={{ fontSize: '1.3rem', fontWeight: 700, marginBottom: '0.4rem' }}>
-                Direct Electronic Mail
+                Email
               </h3>
               <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', marginBottom: '1.25rem' }}>
-                Quickest way to reach me for project inquiries and advisory discussions.
+                The quickest way to reach me about projects and opportunities.
               </p>
 
               <div
@@ -277,7 +314,7 @@ export default function Contact() {
             {/* Social Channels Clay Card */}
             <ClayCard enableTilt={false} style={{ padding: 'clamp(1.25rem, 3vw, 2rem)' }}>
               <h3 style={{ fontSize: '1.15rem', fontWeight: 700, marginBottom: '1rem' }}>
-                Professional Networks &amp; Socials
+                Find me online
               </h3>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: '0.75rem' }}>
@@ -318,10 +355,10 @@ export default function Contact() {
             style={{ padding: 'clamp(1.25rem, 3vw, 2.25rem)' }}
           >
             <h3 style={{ fontSize: '1.4rem', fontWeight: 800, marginBottom: '0.4rem' }}>
-              Transmit a Message
+              Send a message
             </h3>
             <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', marginBottom: '1.75rem' }}>
-              Fill in your inquiry details below. All transmissions receive prompt attention.
+              Tell me a little about what you need and I'll get back to you.
             </p>
 
             {isSubmitted ? (
@@ -348,29 +385,30 @@ export default function Contact() {
                   <Check size={30} color="#fff" />
                 </div>
                 <h4 style={{ fontSize: '1.3rem', fontWeight: 700, marginBottom: '0.5rem' }}>
-                  Transmission Confirmed!
+                  Message sent
                 </h4>
                 <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>
-                  Thank you for reaching out. I've received your note and will review it shortly.
+                  Thanks for reaching out. I'll reply to your email soon.
                 </p>
                 <ClayButton
                   variant="secondary"
                   onClick={() => {
                     setIsSubmitted(false);
-                    setFormData({ name: '', email: '', projectType: 'Web App / Architecture', message: '' });
+                    setFormData({ name: '', email: '', projectType: 'Full-Stack Web App', message: '' });
                   }}
                 >
-                  Send Another Note
+                  Send another message
                 </ClayButton>
               </div>
             ) : (
               <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
                 <div>
-                  <label className="form-label">
-                    YOUR NAME
+                  <label className="form-label" htmlFor="contact-name">
+                    Your Name
                   </label>
                   <input
                     type="text"
+                    id="contact-name"
                     name="name"
                     required
                     placeholder="e.g. Alex Morgan"
@@ -381,11 +419,13 @@ export default function Contact() {
                 </div>
 
                 <div>
-                  <label className="form-label">
-                    EMAIL ADDRESS
+                  <label className="form-label" htmlFor="contact-email">
+                    Email Address
                   </label>
                   <input
                     type="email"
+                    autoComplete="email"
+                    id="contact-email"
                     name="email"
                     required
                     placeholder="e.g. alex@company.com"
@@ -396,14 +436,15 @@ export default function Contact() {
                 </div>
 
                 <div>
-                  <label className="form-label">
-                    INQUIRY SCOPE
-                  </label>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+                  <span className="form-label" id="contact-topic-label">
+                    Topic
+                  </span>
+                  <div role="group" aria-labelledby="contact-topic-label" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
                     {projectTypes.map((type) => (
                       <button
                         key={type}
                         type="button"
+                        aria-pressed={formData.projectType === type}
                         onClick={() => {
                           setFormData({ ...formData, projectType: type });
                         }}
@@ -422,10 +463,11 @@ export default function Contact() {
                 </div>
 
                 <div>
-                  <label className="form-label">
-                    MESSAGE / PROJECT BRIEF
+                  <label className="form-label" htmlFor="contact-message">
+                    Message
                   </label>
                   <textarea
+                    id="contact-message"
                     name="message"
                     required
                     rows={4}
@@ -445,8 +487,19 @@ export default function Contact() {
                   disabled={isSubmitting}
                   style={{ marginTop: '0.5rem', width: '100%', padding: '0.9rem' }}
                 >
-                  {isSubmitting ? 'Transmitting...' : 'Dispatch Message'}
+                  {isSubmitting ? 'Sending...' : 'Send message'}
                 </ClayButton>
+
+                <div aria-live="polite" role="status">
+                  {submitError && (
+                    <p className="form-feedback is-error">{submitError}</p>
+                  )}
+                  {mailtoOpened && (
+                    <p className="form-feedback">
+                      Your email app should open with the message ready to send. If it doesn't, email me at {personalInfo.email}.
+                    </p>
+                  )}
+                </div>
               </form>
             )}
           </ClayCard>
