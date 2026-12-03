@@ -268,3 +268,219 @@
     transform: none;
   }
 }
+
+/* ==========================================================================
+   Tech stack band: two marquee rows under the hero
+   ========================================================================== */
+
+.tech-band {
+  position: relative;
+  padding: 2.25rem 0 2.5rem;
+  overflow: hidden;
+}
+
+.tech-band-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.1rem;
+}
+
+.tech-band-title {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--accent-rose);
+}
+
+.tech-band-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: var(--radius-full);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  background: var(--button-secondary-bg);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--clay-shadow-pill);
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.tech-band-toggle:hover {
+  color: var(--accent-rose);
+  border-color: rgba(230, 40, 87, 0.35);
+}
+
+.tech-band-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+/* One row: two identical lists side by side, sliding together. */
+.tech-marquee {
+  --marquee-gap: 0.85rem;
+  display: flex;
+  overflow: hidden;
+  /* Soft fade at both screen edges */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%);
+}
+
+.tech-marquee-track {
+  display: flex;
+  flex-shrink: 0;
+  min-width: 100%;
+  gap: var(--marquee-gap);
+  padding: 0.45rem var(--marquee-gap) 0.55rem 0;
+  list-style: none;
+  justify-content: space-around;
+  will-change: transform;
+  animation: techMarquee var(--marquee-duration, 40s) linear infinite;
+}
+
+.tech-marquee--right .tech-marquee-track {
+  animation-direction: reverse;
+}
+
+/* Hover or keyboard focus stops a row so it can be read. */
+.tech-marquee:hover .tech-marquee-track,
+.tech-marquee:focus-within .tech-marquee-track,
+.tech-band.is-paused .tech-marquee-track,
+.tech-band.is-offscreen .tech-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes techMarquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+
+.tech-marquee-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 1.05rem 0.55rem 0.7rem;
+  border-radius: var(--radius-full);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text-primary);
+  background: var(--button-secondary-bg);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--clay-shadow-pill);
+  transition:
+    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.tech-marquee-pill:hover,
+.tech-marquee-pill:focus-visible {
+  transform: translateY(-3px);
+  border-color: var(--accent-rose);
+  color: var(--accent-rose);
+}
+
+.tech-marquee-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--bg-card-inset);
+  box-shadow: var(--clay-shadow-inset);
+}
+
+/* Circuit wires along the band, each carrying a travelling signal pulse. */
+.tech-band-wire {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  overflow: hidden;
+  background: linear-gradient(90deg, transparent, var(--circuit-trace) 15%, var(--circuit-trace) 85%, transparent);
+  pointer-events: none;
+}
+
+.tech-band-wire--top { top: 0.6rem; }
+.tech-band-wire--bottom { bottom: 0.6rem; }
+
+.tech-band-pulse {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 140px;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, transparent, var(--circuit-pulse), transparent);
+  box-shadow: 0 0 10px var(--circuit-pulse-halo);
+  animation: techBandPulse 7s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.tech-band-wire--bottom .tech-band-pulse {
+  animation-direction: reverse;
+  animation-delay: -3.5s;
+}
+
+.tech-band.is-offscreen .tech-band-pulse,
+.tech-band.is-paused .tech-band-pulse {
+  animation-play-state: paused;
+}
+
+@keyframes techBandPulse {
+  from { transform: translateX(-160px); }
+  to { transform: translateX(100vw); }
+}
+
+@media (max-width: 640px) {
+  .tech-marquee-pill {
+    font-size: 0.85rem;
+    padding: 0.45rem 0.9rem 0.45rem 0.55rem;
+  }
+
+  .tech-marquee-logo {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+/* Reduced motion: a still, wrapped list of every pill; no copy, no pulses. */
+@media (prefers-reduced-motion: reduce) {
+  .tech-marquee {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .tech-marquee-track {
+    flex-wrap: wrap;
+    justify-content: center;
+    min-width: 0;
+    width: 100%;
+    padding: 0 1rem;
+    animation: none;
+  }
+
+  .tech-marquee-track[aria-hidden='true'],
+  .tech-band-pulse,
+  .tech-band-toggle {
+    display: none;
+  }
+
+  .tech-marquee-pill {
+    transition: none;
+  }
+
+  .tech-marquee-pill:hover,
+  .tech-marquee-pill:focus-visible {
+    transform: none;
+  }
+}
