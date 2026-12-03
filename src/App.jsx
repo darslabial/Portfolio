@@ -16,9 +16,10 @@ export default function App() {
   return (
     <ThemeProvider>
       <div className="portfolio-root">
+        <a className="skip-link" href="#main-content">Skip to content</a>
         <ScrollProgressBar />
         <Navbar />
-        <main id="main-content">
+        <main id="main-content" tabIndex={-1}>
           <Hero />
           <Projects />
           <Skills />

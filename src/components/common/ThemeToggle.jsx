@@ -1,5 +1,5 @@
 import { useTheme } from '../../context/ThemeContext';
-import { Sun, Moon, Sparkles } from 'lucide-react';
+import { Sun, Moon } from 'lucide-react';
 
 /**
  * Animated Tactile Claymorphic Theme Toggle Button

@@ -1,7 +1,9 @@
 import { ArrowRight, ExternalLink, CheckCircle2, Download } from 'lucide-react';
 import { GithubIcon } from '../common/SocialIcons';
 import ClayButton from '../common/ClayButton';
-import TypewriterText from '../common/TypewriterText';
+import RotatingWord from '../motion/RotatingWord';
+import CircuitBackdrop from '../motion/CircuitBackdrop';
+import CountUp from '../motion/CountUp';
 import { personalInfo } from '../../data/portfolioData';
 import { useScrollReveal } from '../../hooks/useScrollReveal';
 
@@ -22,6 +24,7 @@ export default function Hero() {
         alignItems: 'center'
       }}
     >
+      <CircuitBackdrop />
       <div className="container">
         <div className="hero-grid">
           {/* Left Column: Headline, Bio & Action */}
@@ -36,9 +39,13 @@ export default function Hero() {
                 marginBottom: '1.4rem'
               }}
             >
-              Building Intelligent{' '}
-              <span className="text-gradient-ruby" style={{ display: 'inline-block' }}>
-                <TypewriterText
+              <span className="sr-only">
+                Building intelligent IoT, robotics and full-stack web systems.
+              </span>
+              <span aria-hidden="true">Building Intelligent{' '}</span>
+              <span aria-hidden="true" style={{ display: 'block' }}>
+                <RotatingWord
+                  className="text-gradient-ruby"
                   phrases={[
                     "IoT & Robotics.",
                     "Full-Stack Web Apps.",
@@ -47,10 +54,6 @@ export default function Hero() {
                     "Citizen Digital IDs.",
                     "Network Infrastructure."
                   ]}
-                  cursorChar="|"
-                  typingSpeed={80}
-                  deletingSpeed={40}
-                  pauseDelay={2200}
                 />
               </span>
             </h1>
@@ -92,7 +95,7 @@ export default function Hero() {
                 iconPosition="right"
                 style={{ fontSize: '1rem', padding: '0.85rem 1.8rem' }}
               >
-                Explore Works
+                View projects
               </ClayButton>
 
               <ClayButton
@@ -105,17 +108,7 @@ export default function Hero() {
                   padding: '0.85rem 1.8rem'
                 }}
               >
-                Download Resume (PDF)
-              </ClayButton>
-
-              <ClayButton
-                variant="secondary"
-                href={personalInfo.githubUrl}
-                target="_blank"
-                icon={GithubIcon}
-                style={{ fontSize: '1rem', padding: '0.85rem 1.6rem' }}
-              >
-                GitHub
+                Resume (PDF)
               </ClayButton>
             </div>
           </div>
@@ -148,7 +141,7 @@ export default function Hero() {
 
             {/* Central Master Clay Profile Card */}
             <div
-              className="clay-card float-animation"
+              className="clay-card hero-profile-card"
               style={{
                 width: '100%',
                 maxWidth: '390px',
@@ -292,7 +285,7 @@ export default function Hero() {
                   <span
                     key={item}
                     style={{
-                      fontSize: '0.72rem',
+                      fontSize: '0.75rem',
                       fontFamily: 'var(--font-mono)',
                       padding: '0.22rem 0.65rem',
                       borderRadius: '6px',
@@ -322,7 +315,7 @@ export default function Hero() {
                       {stat.label}
                     </div>
                     <div className={`hero-stat-value ${isNumeric ? 'is-metric' : 'is-text'}`}>
-                      {stat.value}
+                      {isNumeric ? <CountUp value={stat.value} /> : stat.value}
                     </div>
                   </div>
                 );

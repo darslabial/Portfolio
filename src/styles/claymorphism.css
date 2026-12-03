@@ -22,8 +22,8 @@
   /* Typography Colors */
   --text-primary: #fdf2f4;
   --text-secondary: #d8b8c2;
-  --text-muted: #8e6270;
-  --text-dim: #5c3b46;
+  --text-muted: #a8808c;
+  --text-dim: #9a7480;
 
   /* Fonts */
   --font-display: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -125,8 +125,8 @@
   /* Typography Colors */
   --text-primary: #1c0510;
   --text-secondary: #5e3244;
-  --text-muted: #8c5b6e;
-  --text-dim: #b892a2;
+  --text-muted: #7f4f62;
+  --text-dim: #8c5b6e;
 
   /* Sculpted Light Clay Shadows */
   --clay-shadow-card:
@@ -267,7 +267,6 @@
   padding: 0.8rem 1.6rem;
   border-radius: var(--radius-full);
   cursor: pointer;
-  outline: none;
   border: none;
   user-select: none;
   transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease;
@@ -380,7 +379,6 @@
   font-size: 0.95rem;
   border: 1px solid var(--border-subtle);
   box-shadow: var(--clay-shadow-inset);
-  outline: none;
   transition: all var(--transition-clay);
 }
 
@@ -570,47 +568,37 @@
 .reveal-on-scroll {
   opacity: 0;
   transform: translateY(32px);
-  filter: blur(4px);
   transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.85s cubic-bezier(0.16, 1, 0.3, 1),
-    filter 0.85s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: opacity, transform, filter;
+    transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .reveal-on-scroll.is-visible {
   opacity: 1;
   transform: translateY(0);
-  filter: blur(0);
 }
 
 .reveal-on-scroll.reveal-left {
   transform: translateX(-38px) translateY(10px);
-  filter: blur(4px);
 }
 
 .reveal-on-scroll.reveal-left.is-visible {
   transform: translateX(0) translateY(0);
-  filter: blur(0);
 }
 
 .reveal-on-scroll.reveal-right {
   transform: translateX(38px) translateY(10px);
-  filter: blur(4px);
 }
 
 .reveal-on-scroll.reveal-right.is-visible {
   transform: translateX(0) translateY(0);
-  filter: blur(0);
 }
 
 .reveal-on-scroll.reveal-scale {
   transform: scale(0.92) translateY(24px);
-  filter: blur(4px);
 }
 
 .reveal-on-scroll.reveal-scale.is-visible {
   transform: scale(1) translateY(0);
-  filter: blur(0);
 }
 
 /* Staggered Delay Utilities for Grid Cascades */
@@ -638,27 +626,16 @@
   transition-delay: 0.48s;
 }
 
-/* Timeline glowing rail entrance in Experience section */
-.timeline-rail {
-  transition: box-shadow 1s ease;
-}
-
-.section-wrapper.is-visible .timeline-rail {
-  box-shadow: 0 0 18px rgba(230, 40, 87, 0.65), 0 0 32px rgba(230, 40, 87, 0.25);
-}
-
 /* Hero Section Smooth Load Entrance */
 @keyframes heroEntrance {
   0% {
     opacity: 0;
     transform: translateY(22px);
-    filter: blur(4px);
   }
 
   100% {
     opacity: 1;
     transform: translateY(0);
-    filter: blur(0);
   }
 }
 
@@ -781,7 +758,7 @@
 }
 
 .hero-stat-label {
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   color: var(--accent-rose);
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -893,7 +870,7 @@
 
 .navbar-brand-handle {
   font-family: var(--font-mono);
-  font-size: clamp(0.62rem, 0.85vw, 0.7rem);
+  font-size: 0.75rem;
   color: var(--accent-rose);
   display: block;
   white-space: nowrap;
@@ -1191,4 +1168,65 @@
   .float-reverse {
     animation: none !important;
   }
+}
+/* ==========================================================================
+   Accessibility utilities
+   ========================================================================== */
+
+/* Visible keyboard focus everywhere (mouse clicks don't trigger it) */
+:focus-visible {
+  outline: 2px solid var(--accent-rose);
+  outline-offset: 3px;
+}
+
+.clay-input:focus-visible {
+  outline-offset: 1px;
+}
+
+/* Text for screen readers only */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Skip link: hidden until focused with the keyboard */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 1000;
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--accent-ruby);
+  color: #fff;
+  font-weight: 600;
+  transform: translateY(-200%);
+  transition: transform 0.15s ease;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+/* Contact form status messages */
+.form-feedback {
+  margin-top: 0.75rem;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+.form-feedback.is-error {
+  color: var(--accent-rose);
+  font-weight: 600;
+}
+
+main:focus {
+  outline: none;
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { X, CheckCircle2, ArrowUpRight, FolderGit2 } from 'lucide-react';
 import { GithubIcon } from '../common/SocialIcons';
 import ClayCard from '../common/ClayCard';
@@ -22,13 +22,53 @@ export default function Projects() {
     gap: '0.5rem'
   };
 
+  const dialogRef = useRef(null);
+  const returnFocusRef = useRef(null);
+
   const openModal = (project) => {
+    returnFocusRef.current = document.activeElement;
     setActiveCaseStudy(project);
   };
 
   const closeModal = () => {
     setActiveCaseStudy(null);
   };
+
+  // Dialog behaviour: focus inside on open, Escape closes, Tab stays inside,
+  // background scroll locked, focus returns to the trigger on close.
+  useEffect(() => {
+    if (!activeCaseStudy) return undefined;
+    const dialog = dialogRef.current;
+    dialog?.focus();
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setActiveCaseStudy(null);
+        return;
+      }
+      if (e.key !== 'Tab' || !dialog) return;
+      const focusable = dialog.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])');
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === dialog)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = prevOverflow;
+      returnFocusRef.current?.focus?.();
+    };
+  }, [activeCaseStudy]);
 
   return (
     <section id="projects" className="section-wrapper">
@@ -123,7 +163,7 @@ export default function Projects() {
                     backdropFilter: 'blur(6px)',
                     padding: '0.25rem 0.7rem',
                     borderRadius: '6px',
-                    fontSize: '0.72rem',
+                    fontSize: '0.75rem',
                     fontFamily: 'var(--font-mono)',
                     color: 'var(--text-primary)',
                     display: 'flex',
@@ -226,7 +266,7 @@ export default function Projects() {
                     <span
                       key={tag}
                       style={{
-                        fontSize: '0.72rem',
+                        fontSize: '0.75rem',
                         fontFamily: 'var(--font-mono)',
                         padding: '0.2rem 0.6rem',
                         borderRadius: '6px',
@@ -294,6 +334,11 @@ export default function Projects() {
           onClick={closeModal}
         >
           <div
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="case-study-title"
+            tabIndex={-1}
             className="clay-card"
             style={{
               maxWidth: '680px',
@@ -312,6 +357,7 @@ export default function Projects() {
             <button
               type="button"
               onClick={closeModal}
+              aria-label="Close project details"
               style={{
                 position: 'absolute',
                 top: '1.5rem',
@@ -338,7 +384,7 @@ export default function Projects() {
               </span>
               <span
                 style={{
-                  fontSize: '0.72rem',
+                  fontSize: '0.75rem',
                   fontFamily: 'var(--font-mono)',
                   color: 'var(--accent-rose)',
                   background: 'rgba(255, 77, 122, 0.12)',
@@ -364,7 +410,7 @@ export default function Projects() {
               </span>
             </div>
 
-            <h3 style={{ fontSize: '1.8rem', fontWeight: 800, marginBottom: '0.4rem' }}>
+            <h3 id="case-study-title" style={{ fontSize: '1.8rem', fontWeight: 800, marginBottom: '0.4rem' }}>
               {activeCaseStudy.title}
             </h3>
             <p style={{ color: 'var(--accent-rose)', fontWeight: 600, marginBottom: '1.5rem' }}>

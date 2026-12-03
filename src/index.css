@@ -1,4 +1,5 @@
 @import './styles/claymorphism.css';
+@import './styles/motion.css';
 
 /* Base & Global Styles */
 *, *::before, *::after {
