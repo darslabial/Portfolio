@@ -4,6 +4,7 @@ import ScrollProgressBar from './components/common/ScrollProgressBar';
 import Navbar from './components/layout/Navbar';
 import Hero from './components/sections/Hero';
 import Projects from './components/sections/Projects';
+import TechStackBand from './components/motion/TechStackBand';
 import Skills from './components/sections/Skills';
 import Experience from './components/sections/Experience';
 import Contact from './components/sections/Contact';
@@ -21,6 +22,7 @@ export default function App() {
         <Navbar />
         <main id="main-content" tabIndex={-1}>
           <Hero />
+          <TechStackBand />
           <Projects />
           <Skills />
           <Experience />
